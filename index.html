@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ليلة الجوائز</title>
+<meta name="claude:search" content="موقع تصويت لجوائز بعدة فئات، كل فئة لها صفحة ورابط ومرشحون بصورهم. فيه عداد لإغلاق التصويت ودخول بالاسم وصوت واحد لكل حساب في كل فئة، وإعلان للفائزين . تصميم أسود وكحلي شفاف بدخان أزرق متحرك، وشعار R ثلاثي الأبعاد يتركب ويتحرك باللمس. Arabic awards voting site with categories and nominees.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<style>
+#demo{background:color-mix(in srgb,var(--tint) 10%,#1b2338);color:var(--mist);text-align:center;font-size:14px;padding:5px 16px;font-weight:500}
+#panel{position:fixed;inset:0;z-index:20;background:var(--night);display:grid;grid-template-rows:auto 1fr;padding-top:8px;gap:8px;justify-items:center}#panel iframe{width:100%;height:100%;border:0}
+body.adm>:not(#panel,#bg){display:none!important}
+</style>
+<div id="bg" aria-hidden="true"><img id="smoke" alt=""></div>
+<div id="demo" hidden>نسخة معاينة: الفئات والأسماء مؤقتة، والأصوات في هذا الجهاز فقط <button id="again">تجربة الدخول من جديد</button><button id="openadmin" hidden>لوحة التحكم</button></div>
+<header><div class="wrap"><a id="brand" href="#home"><span id="mark"></span><span id="bname">ليلة الجوائز</span></a><a href="#home">الفئات</a></div></header>
+
+<main>
+<section id="home" hidden>
+<style>
+#hero{position:relative;overflow:hidden}
+#stage{position:relative;height:clamp(330px,52vw,500px)}
+#stage::after{content:"";position:absolute;left:50%;bottom:0;width:min(460px,90%);height:46px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--tint) 20%,transparent),transparent)}
+#cup{position:absolute;inset:0;width:100%;height:100%;z-index:1;touch-action:pan-y;cursor:grab}
+#cup:active{cursor:grabbing}
+#flat{position:absolute;inset:14% 0;margin:auto;height:72%;z-index:1}
+#intro{position:relative;z-index:1;text-align:center;padding-block:6px 30px;display:grid;gap:20px;justify-items:center}
+#intro h1{font-size:clamp(33px,7vw,56px);font-weight:500;line-height:1.35}
+#intro p{color:var(--mist);font-size:17px}
+#clock{display:flex;gap:10px;justify-content:center;perspective:700px;margin-top:8px}
+#clock div{width:74px;padding:10px 0 8px;background:var(--glass);border:1px solid var(--edge);border-radius:6px;font-size:13px;line-height:1.4;}
+#clock b{display:block;font-size:30px;font-weight:500;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.25}
+.enter{width:min(430px,100%);display:grid;gap:12px;text-align:center}
+.enter input{min-height:54px;border-radius:6px;border:1px solid var(--edge);background:var(--well);color:var(--text);text-align:center;font-size:17px;padding:0 20px;width:100%}
+.enter small{color:var(--mist);font-size:14px}
+body.gate header,body.gate footer,body.gate #cats,body.gate #wall,body.gate #clockbox{display:none!important}
+body.gate #stage{height:clamp(250px,min(80vw,42svh),460px)}
+.fake{background:#f0e0ad;color:#17203a!important;border-radius:6px;padding:10px 14px;font-size:15px!important;font-weight:500}
+.tick .id{display:flex;align-items:center;gap:16px;text-align:right;background:var(--glass);border:1px solid var(--edge);border-radius:8px;padding:14px}.face{position:relative;flex:none;width:70px;height:84px;display:grid;place-items:center;overflow:hidden;font-size:32px;color:var(--dark);background:var(--tint);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tick strong{display:block;font-size:22px;font-weight:600;overflow-wrap:anywhere;text-align:right}.tick .id span{color:var(--mist);font-size:15px}.tick ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:right}.tick li{display:flex;gap:10px;align-items:center}.tick li b{flex:none;width:26px;height:26px;border-radius:5px;display:grid;place-items:center;font-size:15px;color:#17203a}.yes b{background:#a6e4cd}.no b{background:#ffb8b0}.no{color:#ffcfc9}
+.wait{width:min(430px,100%);display:grid;gap:12px;justify-items:center;text-align:center}.wait h2{font-size:26px}
+body.gate #home{min-height:calc(100svh - 40px);display:grid;align-content:center}
+#home[hidden]{display:none!important}
+body:not(.gate) #intro,body:not(.gate) #cats{animation:open .7s cubic-bezier(.2,.8,.3,1) backwards}
+@media(max-width:640px){body.gate #intro{gap:14px}}
+.prog{display:flex;align-items:center;gap:14px;margin-bottom:18px;color:var(--mist);font-size:15px}
+.prog i{flex:1;height:6px;border-radius:6px;background:#ffffff1a;overflow:hidden}.prog b{display:block;height:100%;border-radius:6px;background:var(--tint);transition:width .6s cubic-bezier(.2,.8,.3,1)}
+@keyframes open{from{opacity:0;translate:0 26px}}
+#demo button{background:none;border:0;color:var(--sky);text-decoration:underline;cursor:pointer;padding:4px 8px;font-size:14px}
+</style>
+  <div id="hero">
+    <div id="stage"><canvas id="cup" role="img" aria-label="شعار حرف R ثلاثي الأبعاد بمثلث أزرق مضيء، يتحرك بالسحب"></canvas></div>
+    <div id="intro" class="wrap">
+      <div><h1 id="htitle"></h1><p id="hsub"></p></div>
+      <div id="clockbox"><p id="clabel">يقفل التصويت بعد</p><div id="clock" role="timer"><div><b id="cd"></b>يوم</div><div><b id="ch"></b>ساعة</div><div><b id="cm"></b>دقيقة</div><div><b id="cs"></b>ثانية</div></div></div>
+      <div id="who" class="enter"></div>
+    </div>
+  </div>
+<style>
+#wall{background:color-mix(in srgb,var(--tint) 6%,transparent);border-block:1px solid var(--edge);padding-block:40px 48px}
+#wall h2,#cats h2{font-size:clamp(30px,6vw,42px);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(43%,190px),1fr));gap:16px}
+.win{text-align:center}.win h3{font-size:21px;font-weight:500;margin-top:12px}.win p{color:var(--mist);font-size:15px}
+#cats{padding-block:40px 60px}
+#prog{margin:-8px 0 0;color:var(--mist)}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}#cats .ch h2{margin:0}
+.ch div{display:flex;gap:8px}.ch button{min-width:46px;height:46px;border-radius:6px;border:1px solid var(--edge);background:color-mix(in srgb,var(--tint) 7%,transparent);color:var(--text);font-size:15px;cursor:pointer;padding:0 14px}
+#list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(50% - 50vw);padding:22px calc(50vw - 112px) 46px;scrollbar-width:none}
+#list::-webkit-scrollbar{display:none}
+.cat{flex:none;width:224px;scroll-snap-align:center;color:inherit;text-decoration:none;outline-offset:-6px}
+.cat>div{height:270px;margin-inline:9px;position:relative;border-radius:4px;padding:22px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--tint) 24%,transparent),color-mix(in srgb,var(--tint) 7%,transparent) 70%);border:1px solid var(--edge);transform-style:preserve-3d;will-change:transform}
+.cat>div::before,.nom::before{content:"";position:absolute;inset:-8px;pointer-events:none;--c:linear-gradient(var(--tint),var(--tint));background:var(--c) 0 0/18px 2px,var(--c) 0 0/2px 18px,var(--c) 100% 0/18px 2px,var(--c) 100% 0/2px 18px,var(--c) 0 100%/18px 2px,var(--c) 0 100%/2px 18px,var(--c) 100% 100%/18px 2px,var(--c) 100% 100%/2px 18px;background-repeat:no-repeat;transform:translateZ(24px);opacity:.75}
+#list:not(.all) .far{visibility:hidden}#list:not(.all) .far svg{animation:none}
+.cat svg{width:92px;animation:spin 7s ease-in-out infinite alternate}
+@keyframes spin{from{transform:translateZ(46px) rotateY(-48deg)}to{transform:translateZ(46px) rotateY(48deg)}}
+.cat h3{font-size:22px;font-weight:500;transform:translateZ(30px)}.cat span{color:var(--mist);font-size:15px;transform:translateZ(18px)}
+.cat.ok>div{background:linear-gradient(160deg,color-mix(in srgb,var(--tint) 46%,transparent),color-mix(in srgb,var(--tint) 20%,transparent));border-color:color-mix(in srgb,var(--tint) 60%,transparent)}.cat.ok span{color:var(--text);font-weight:500}
+#list.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,190px),1fr));gap:16px;margin:0;padding:4px 0 20px;overflow:visible}
+#list.all .cat{width:auto}#list.all .cat>div{margin:0;height:220px;transform:none!important}#list.all svg{width:70px}
+</style>
+  <div id="wall" hidden><div class="wrap"><h2>الفائزون</h2><div class="grid" id="wins"></div></div></div>
+  <div id="cats" class="wrap"><div class="ch"><h2>فئات الجوائز</h2><div><button id="lall">الكل</button><button id="lprev" aria-label="السابق">→</button><button id="lnext" aria-label="التالي">←</button></div></div><p id="prog"></p><div id="list"></div></div>
+</section>
+
+<style>
+#poll{padding-block:30px 60px}
+#poll h1{font-size:clamp(31px,7vw,50px);font-weight:500}
+#poll .sub{color:var(--mist);margin-bottom:22px}
+#poll fieldset{border:0;margin:0;padding:0}
+.grid{perspective:1100px;gap:34px 28px;padding-inline:8px}
+.nom{--rx:0deg;--ry:0deg;position:relative;display:block;background:linear-gradient(160deg,color-mix(in srgb,var(--tint) 20%,transparent),color-mix(in srgb,var(--tint) 6%,transparent) 70%);border:1px solid var(--edge);border-radius:4px;padding:7px 7px 14px;text-align:center;font-weight:500;font-size:17px;overflow-wrap:anywhere;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .25s;animation:come .8s cubic-bezier(.2,.8,.3,1) backwards,sway 5s ease-in-out infinite alternate}
+label.nom{cursor:pointer}
+.nom:nth-child(2n){animation-delay:.1s,-2.4s}.nom:nth-child(3n){animation-delay:.2s,-4.1s}
+@keyframes come{from{transform:rotateY(80deg) translateZ(-160px);opacity:0}}
+@keyframes sway{from{rotate:y -7deg}to{rotate:y 7deg}}
+.nom .pic{position:relative;overflow:hidden;border-radius:0;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,26px 100%,0 calc(100% - 26px));margin-bottom:10px;transform:translateZ(26px);background-color:color-mix(in srgb,var(--tint) 16%,#1d2640)}
+.nom .pic::after{content:"";position:absolute;inset:-20% auto -20% 0;width:45%;background:linear-gradient(90deg,#fff0,#ffffff4d,#fff0);transform:translateX(-160%) rotate(14deg);animation:shine 5.5s ease-in-out infinite}
+.nom:nth-child(2n) .pic::after{animation-delay:.9s}.nom:nth-child(3n) .pic::after{animation-delay:1.8s}
+@keyframes shine{0%,55%{transform:translateX(-160%) rotate(14deg)}100%{transform:translateX(380%) rotate(14deg)}}
+.nom bdi,.nom small,.nom h3{display:inline-block;transform:translateZ(18px)}
+.nom input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer;transform:translateZ(40px)}
+.nom:has(:focus-visible){outline:3px solid #fff;outline-offset:3px}
+.nom:has(:checked),.nom.mine{background:linear-gradient(160deg,var(--tint),color-mix(in srgb,var(--tint) 78%,#8e9ab8));border-color:var(--tint);color:var(--dark);transform:translateZ(50px) rotateX(var(--rx)) rotateY(var(--ry))}
+.nom:has(:checked)::after,.nom.mine::after{content:"✓";position:absolute;top:14px;left:14px;width:42px;height:42px;border-radius:4px;background:#fff;color:var(--dark);line-height:42px;font-size:22px;transform:translateZ(52px);box-shadow:0 6px 12px #0006}
+.nom i{display:block;height:9px;border-radius:9px;background:#ffffff26;margin:7px 6px 0;overflow:hidden}.nom i b{display:block;height:100%;background:var(--sky)}.nom.mine i b{background:var(--dark)}
+.nom small{font-size:15px;font-weight:500}
+.bit{position:fixed;z-index:9;left:50%;top:42%;width:11px;height:17px;pointer-events:none;animation:fly 2.4s cubic-bezier(.12,.7,.5,1) forwards}
+@keyframes fly{70%{opacity:1}to{transform:translate3d(var(--x),var(--y),0) rotate3d(var(--a),1,.4,1400deg);opacity:0}}
+.send{position:sticky;bottom:12px;margin-top:22px;display:grid;gap:8px;z-index:2}
+.send .btn{width:100%;min-height:58px;font-size:19px;box-shadow:0 8px 26px #0009}.send .btn:disabled{opacity:1;background:color-mix(in srgb,var(--tint) 14%,#232c46);border-color:var(--edge);color:var(--mist)}
+.shr{display:flex;flex-wrap:wrap;gap:10px;margin:-6px 0 26px}
+#share{width:min(460px,100% - 28px);max-height:94svh;overflow:auto;border:1px solid var(--edge);border-radius:8px;background:color-mix(in srgb,var(--tint) 8%,#1d253b);color:var(--text);padding:20px;text-align:center}
+#share[open]{display:grid;gap:14px;animation:open .35s cubic-bezier(.2,.8,.3,1)}#share::backdrop{background:#0d1322b3}
+#share h2{font-size:25px}#share p{color:var(--mist);font-size:15px}#share .say{white-space:pre-line;color:var(--text);background:var(--well);border-radius:6px;padding:12px;overflow-wrap:anywhere}
+#share .acts{display:grid;gap:10px}.shot{aspect-ratio:4/5;width:min(270px,70%);margin:auto;background:color-mix(in srgb,var(--tint) 16%,#1d2640);border-radius:4px;overflow:hidden}.shot img{width:100%;display:block}.shot img:not([src]){visibility:hidden}
+.seal{display:flex;align-items:center;gap:14px;font-weight:600;font-size:20px;margin-bottom:22px}
+.seal svg{width:70px;flex:none;animation:stamp 1.1s cubic-bezier(.2,.9,.3,1) both}
+@keyframes stamp{from{transform:perspective(500px) scale(2) rotateY(540deg);opacity:0}}
+.nav{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px}
+</style>
+<section id="poll" class="wrap" hidden></section>
+
+</main>
+<style>
+footer{background:#171e3080;border-top:1px solid var(--edge);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:4px 22px;padding-block:18px;align-items:center}
+footer a{color:var(--sky);min-height:32px}
+</style>
+<footer><div class="wrap"><span>صوت واحد لكل حساب في كل فئة</span><span id="links" style="display:contents"></span></div></footer>
+
+<!-- إعدادات Firebase في ملف config.js. إذا كانت فارغة تعمل الصفحة كمعاينة -->
+<script src="smoke.js" defer></script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script>
+let wasClosed;
+const route = () => { try { return decodeURIComponent(location.hash.slice(1)) || 'home' } catch { return 'home' } };
+const show = id => { for (const s of ['home', 'poll']) $(s).hidden = s !== id; if (id !== 'home') $('who').replaceChildren(); if (id !== 'poll') $('poll').replaceChildren(); };
+
+async function join(user, proof) {
+  if (!closed()) await api.enter(user, proof);
+  store.set('name', user); store.set('status', 'ok'); listening = false; listen();
+  const p = route() === 'home' && !stopped() && nextOpen();
+  if (p) location.hash = p.id; else draw();
+  scrollTo(0, 0);
+}
+// بطاقة الحساب بعد الفحص، وتحتها الشروط
+function ticket(v) {
+  const msg = h('p', { className: 'msg', role: 'alert' }), t = v.tests, face = h('div', { className: 'face' }, (v.name || v.user)[0].toUpperCase());
+  if (/^https:\/\/files\.kick\.com\//.test(v.pic || '')) { const i = h('img', { alt: '', src: v.pic, referrerPolicy: 'no-referrer', onerror: () => i.remove() }); face.append(i) }
+  const age = v.days > 730 ? `${Math.floor(v.days / 365)} سنوات` : v.days > 60 ? `${Math.floor(v.days / 30)} شهرًا` : `${v.days} يومًا`;
+  const line = (ok, text) => h('li', { className: ok ? 'yes' : 'no' }, h('b', { ariaLabel: ok ? 'متحقق' : 'غير متحقق' }, ok ? '✓' : '✗'), text);
+  const chan = 'https://kick.com/' + encodeURIComponent(S.chan), again = () => { $('who').replaceChildren(nameForm()); $('voter').value = v.user };
+  const go = h('button', { type: 'button', className: 'btn', onclick: async () => {
+    go.disabled = true; msg.textContent = '';
+    try { await join(v.user, { level: v.level, born: v.born, ...(v.sig && { sig: v.sig }) }) }
+    catch (x) { go.disabled = false; msg.textContent = x.message === 'taken' ? 'هذا الحساب دخل من قبل. إذا كان حسابك، تواصل مع الإدارة.' : 'ما تم الدخول. حاول مرة ثانية.' }
+  } }, 'هذا حسابي، دخّلني');
+  return h('div', { className: 'enter tick' }, LIVE ? '' : h('p', { className: 'fake' }, 'مثال للشكل فقط: الأرقام هنا ليست من كيك. الفحص الحقيقي يبدأ بعد النشر.'), h('div', { className: 'id' }, face, h('div', {}, h('strong', { dir: 'ltr' }, v.name || v.user), h('span', {}, `لفل ${v.level} · عمر الحساب ${age}`))),
+    h('ul', {}, S.minLevel > 0 && line(t.level, t.level ? `لفل ${S.minLevel} وفوق` : `حسابك لفل ${v.level}، والمطلوب ${S.minLevel}`), S.minDays > 0 && line(t.days, t.days ? `الحساب أقدم من ${S.minDays} يومًا` : `عمر حسابك ${v.days} يومًا، والمطلوب ${S.minDays}`), S.needFollow && line(t.follow, t.follow ? 'تتابع القناة' : 'لازم تتابع القناة أول'), !t.banned && line(false, 'حسابك محظور في القناة')),
+    v.ok ? go : '', !t.follow ? h('a', { className: 'btn', href: chan, target: '_blank', rel: 'noopener' }, 'متابعة القناة في كيك') : '', msg,
+    !v.ok ? h('button', { type: 'button', className: 'btn line', onclick: async e => { const b = e.target; b.disabled = true; b.textContent = 'جارٍ الفحص…'; try { const n = await api.check(v.user); if (n.error) throw 0; $('who').replaceChildren(ticket(n)) } catch { b.disabled = false; b.textContent = 'افحص مرة ثانية'; msg.textContent = 'كيك ما يرد الآن. حاول بعد دقيقة.' } } }, 'افحص مرة ثانية') : '',
+    h('button', { type: 'button', className: 'btn line', onclick: again }, 'يوزر ثاني'), v.ok ? h('small', {}, 'بعد الدخول ما يتغير اليوزر على هذا الجهاز.') : '');
+}
+function nameForm() {
+  if (!S.door && !closed()) return h('p', {}, 'باب الدخول مقفل الآن. ارجع بعد قليل.');
+  const inp = h('input', { id: 'voter', placeholder: 'اسم حسابك في كيك', ariaLabel: 'اسم حسابك في كيك', maxLength: 60, autocomplete: 'off', autocapitalize: 'none', spellcheck: false, dir: 'ltr', enterKeyHint: 'go' }), msg = h('p', { className: 'msg', role: 'alert' }), b = h('button', { className: 'btn' }, 'دخول');
+  return h('form', { className: 'enter', onsubmit: async e => {
+    e.preventDefault();
+    // يقبل الاسم أو رابط الحساب
+    const user = inp.value.trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?kick\.com\//, '').replace(/^@/, '').replace(/[/?#].*$/, '');
+    if (!/^[a-z0-9_-]{2,30}$/.test(user)) return msg.textContent = 'اكتب اسم حسابك في كيك بالإنجليزي، بدون مسافات.';
+    b.disabled = true; msg.textContent = '';
+    try {
+      if (closed() || !S.check) return await join(user);
+      b.textContent = 'جارٍ فحص حسابك…';
+      const v = await api.check(user);
+      if (v.error === 'none') throw Error('none');
+      if (v.error || (v.ok && LIVE && !v.sig)) throw Error('kick');
+      $('who').replaceChildren(ticket(v));
+    } catch (x) {
+      b.disabled = false; b.textContent = 'دخول';
+      msg.textContent = { taken: 'هذا الحساب دخل من قبل. إذا كان حسابك، تواصل مع الإدارة.', none: 'ما لقينا هذا اليوزر في كيك. تأكد من كتابته.', kick: 'كيك ما يرد الآن. حاول بعد دقيقة.', setup: 'فحص كيك غير مركّب بعد.' }[x.message] || 'ما تم الدخول. تأكد من الإنترنت وحاول مرة ثانية.';
+    }
+  } }, inp, b, msg, h('small', {}, 'اكتب اسم حسابك الحقيقي. الأسماء الوهمية تنحذف مع أصواتها، والإدارة تشوف اسمك واختياراتك.'));
+}
+// يتابع حالته: إذا حذفه المسؤول يخرج من الموقع مباشرة
+let listening = false;
+function listen() {
+  if (listening || !api || !store.get('name')) return;
+  listening = true;
+  api.me(v => {
+    const was = store.get('status');
+    if (!store.get('name')) return;
+    if (!v) { if (!closed()) { store.set('name', null); store.set('status', null); store.set('voted', {}); draw() } return }
+    store.set('status', v.status);
+    if (v.status !== was) draw();
+  });
+}
+const waiting = () => h('div', { className: 'wait' }, h('h2', {}, 'تم حذف مشاركتك'), h('p', {}, 'الاسم اللي دخلت به طلع غير صحيح. تواصل مع الإدارة إذا كان بالغلط.'));
+
+/* ---------- الحركة والعمق ---------- */
+const calm = matchMedia('(prefers-reduced-motion:reduce)'), strip = $('list');
+// كل بطاقة تميل حسب بعدها عن وسط الشاشة
+function flow() {
+  if (strip.classList.contains('all') || !strip.clientWidth) return;
+  const b = strip.getBoundingClientRect(), mid = b.left + b.width / 2;
+  // نقرأ كل المقاسات أولًا ثم نكتب، والبطاقات البعيدة تتوقف عن الرسم
+  const ds = [...strip.querySelectorAll('.cat')].map(c => { const q = c.getBoundingClientRect(); return [c.firstChild, (q.left + q.width / 2 - mid) / q.width, b.width / q.width / 2 + 1] });
+  for (const [e, x, far] of ds) {
+    const d = Math.max(-2, Math.min(2, x));
+    e.classList.toggle('far', Math.abs(x) > far);
+    e.style.transform = `perspective(900px) translateX(${-d * 26}px) translateZ(${-Math.abs(d) * 110}px) rotateY(${-d * 36}deg)`;
+  }
+}
+let ticking;
+strip.addEventListener('scroll', () => ticking ||= requestAnimationFrame(() => { ticking = 0; flow() }), { passive: true });
+addEventListener('resize', flow);
+function focusCat(i, now) {
+  const all = strip.querySelectorAll('.cat'), c = all[Math.max(0, Math.min(all.length - 1, i))];
+  if (!c || strip.classList.contains('all')) return;
+  const b = strip.getBoundingClientRect(), q = c.getBoundingClientRect();
+  strip.scrollBy({ left: q.left + q.width / 2 - b.left - b.width / 2, behavior: now || calm.matches ? 'instant' : 'smooth' });
+  flow();
+}
+const step = n => {
+  const all = [...strip.querySelectorAll('.cat')], b = strip.getBoundingClientRect(), m = b.left + b.width / 2;
+  const dist = c => { const q = c.getBoundingClientRect(); return Math.abs(q.left + q.width / 2 - m) };
+  focusCat(all.indexOf(all.reduce((a, c) => dist(c) < dist(a) ? c : a)) + n);
+};
+$('lnext').onclick = () => step(1); $('lprev').onclick = () => step(-1);
+$('lall').onclick = () => {
+  const on = strip.classList.toggle('all');
+  $('lall').textContent = on ? 'عرض متحرك' : 'الكل'; $('lnext').hidden = $('lprev').hidden = on;
+  if (!on) focusCat(1, true);
+};
+addEventListener('pointermove', e => {
+  const c = e.target.closest?.('.nom'); if (!c || calm.matches) return;
+  const q = c.getBoundingClientRect();
+  c.style.setProperty('--ry', ((e.clientX - q.left) / q.width - .5) * 34 + 'deg');
+  c.style.setProperty('--rx', (.5 - (e.clientY - q.top) / q.height) * 26 + 'deg');
+}, { passive: true });
+for (const t of ['pointerout', 'pointercancel']) addEventListener(t, e => { const c = e.target.closest?.('.nom'); if (c && !c.contains(e.relatedTarget)) { c.style.removeProperty('--ry'); c.style.removeProperty('--rx') } });
+function confetti() {
+  if (calm.matches) return;
+  for (let i = 0; i < 46; i++) {
+    const a = Math.random() * 6.28, d = 120 + Math.random() * 300, e = h('span', { className: 'bit' });
+    e.style.cssText = `--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d * .8 + 190}px;--a:${Math.random()};background:${['var(--tint)', '#ffffff', '#dfe6f7', 'var(--tint)'][i % 4]}`;
+    e.onanimationend = () => e.remove(); document.body.append(e);
+  }
+}
+
+/* الشعار: WebGL مباشر بدون مكتبات */
+function emblem(cv) {
+  const flat = () => cv.replaceWith(Object.assign(icon(MARK).firstChild, { id: 'flat' }));
+  const gl = cv.getContext('webgl', { alpha: true, antialias: true });
+  if (!gl) return flat();
+  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o };
+  const prog = (v, f, u) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); const o = { p }; for (const k of u) o[k] = gl.getUniformLocation(p, k); return o };
+  const solid = prog(`attribute vec3 p,n;uniform mat4 P,M;varying vec3 N,V,O,F;void main(){vec4 q=M*vec4(p,1.);N=mat3(M)*n;F=n;O=p;V=-q.xyz;gl_Position=P*q;}`,
+    `precision highp float;varying vec3 N,V,O,F;uniform float blue,heat;
+    float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+    float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+    void main(){vec3 n=normalize(N),v=normalize(V),r=reflect(-v,n);float side=1.-abs(F.z);
+      vec2 u=O.xy+O.z;float g=vn(u*3.)*.5+vn(u*9.)*.3+vn(u*38.)*.2;
+      float d=max(dot(n,normalize(vec3(-.45,.6,.7))),0.),s=pow(max(dot(r,normalize(vec3(-.35,.55,.8))),0.),14.);
+      vec3 stone=vec3(.56,.60,.70)*(.62+.55*d)*(.78+.36*g)+vec3(.8,.88,1.)*s*.22;
+      vec3 rim=vec3(.26,.33,.50)*(.7+d*.5)+vec3(.40,.52,.80)*smoothstep(.05,.24,O.z)*.45;
+      vec3 c=mix(stone,rim,side);
+      vec3 lit=mix(vec3(.64,.78,1.)*(.86+.2*g),vec3(.40,.53,.82),side)+vec3(.35,.5,.8)*s*.3;
+      c=mix(c,lit,blue);c=mix(c,vec3(.66,.79,1.),heat);gl_FragColor=vec4(c,1.);}`, ['P', 'M', 'blue', 'heat']);
+  const dust = prog(`attribute vec4 s;uniform mat4 P,M;uniform float t,z;varying float a;void main(){vec3 q=s.xyz;q.y=mod(q.y+t*(.1+s.w*.2)+3.,6.)-3.;q.x+=sin(t*.4+s.w*40.)*.25;vec4 e=M*vec4(q,1.);gl_Position=P*e;gl_PointSize=z*(.5+s.w*s.w*1.6)/-e.z;a=.25+.75*abs(sin(t*(.6+s.w)+s.w*30.));}`,
+    `precision mediump float;varying float a;void main(){float r=length(gl_PointCoord-.5)*2.,k=(smoothstep(.45,.2,r)+.35*max(0.,1.-r))*a;gl_FragColor=vec4(vec3(.55,.68,.95)*k*.8,k*.5);}`, ['P', 'M', 't', 'z']);
+  const halo = prog(`attribute vec3 p;uniform mat4 P,M;varying vec2 c;void main(){c=p.xy;gl_Position=P*M*vec4(p.xy*1.5,0.,1.);}`,
+    `precision mediump float;varying vec2 c;uniform float k;void main(){float g=pow(max(0.,1.-length(c)),2.4)*k;gl_FragColor=vec4(vec3(.36,.48,.80)*g*.7,g*.2);}`, ['P', 'M', 'k']);
+  // إحداثيات الشعار الأصلي: كل قطعة مضلع محدب
+  const K = ([x, y]) => [(x - 212) / 112, (202 - y) / 112], Z = .24;
+  const tri = (o, a, b, c, n) => { for (const q of [a, b, c]) o.push(...q, ...n) };
+  const extrude = polys => { const o = []; for (const raw of polys) { const g = raw.map(K), F = g.map(q => [...q, Z]), B = g.map(q => [...q, -Z]); for (let i = 1; i + 1 < g.length; i++) { tri(o, F[0], F[i], F[i + 1], [0, 0, 1]); tri(o, B[0], B[i], B[i + 1], [0, 0, -1]) } g.forEach((a, i) => { const j = (i + 1) % g.length, b = g[j], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), n = [-dy / l, dx / l, 0]; tri(o, F[i], F[j], B[j], n); tri(o, F[i], B[j], B[i], n) }) } return o };
+  const buf = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return [b, d.length / 6] };
+  // [المضلعات، اتجاه الدخول، أزرق]
+  const parts = [
+    [[[[38, 73], [110, 140], [38, 212]]], [-2.6, 0, .6], 1],
+    [[[[40, 32], [296, 32], [254, 117], [125, 117]]], [-1.2, 1.9, .9], 0],
+    [[[[296, 32], [387, 157], [293, 173], [254, 117]], [[387, 157], [303, 237], [293, 173]]], [2.3, 1.1, 1.4], 0],
+    [[[[119, 173], [293, 173], [303, 237], [211, 256], [150, 256]]], [0, -.4, 2.6], 0],
+    [[[[37, 253], [119, 173], [150, 256], [37, 371]]], [-1.9, -1.7, .8], 0],
+    [[[[303, 237], [386, 371], [279, 371], [211, 256]]], [1.8, -2, 1.1], 0]
+  ].map(([p, d, b]) => ({ b: buf(extrude(p)), d, blue: b }));
+  const br = []; for (const x of [-1, 1]) for (const y of [-1, 1]) { const X = x * 2.3, Y = y * 2.3, w = .22, q = .035; for (const [a, b, c, e] of [[X, Y, X - x * w, Y - y * q], [X, Y, X - x * q, Y - y * w]]) { tri(br, [a, b, 0], [c, b, 0], [c, e, 0], [0, 0, 1]); tri(br, [a, b, 0], [c, e, 0], [a, e, 0], [0, 0, 1]) } }
+  const bb = buf(br), hb = buf([[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]].flatMap(q => [...q, 0, 0, 0, 1]));
+  const N = 90, sb = buf(Array.from({ length: N }, () => [(Math.random() - .5) * 11, Math.random() * 6 - 3, (Math.random() - .5) * 5, Math.random()]).flat())[0];
+  const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let q = 0; q < 4; q++) for (let k = 0; k < 4; k++) o[c * 4 + q] += a[k * 4 + q] * b[c * 4 + k]; return o };
+  const T = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1], RX = a => { const c = Math.cos(a), q = Math.sin(a); return [1, 0, 0, 0, 0, c, q, 0, 0, -q, c, 0, 0, 0, 0, 1] }, RY = a => { const c = Math.cos(a), q = Math.sin(a); return [c, 0, -q, 0, 0, 1, 0, 0, q, 0, c, 0, 0, 0, 0, 1] };
+  let res = 1.75, slow = 16, count = 0, yaw = 0, pitch = 0, grab = null, moved = 0, t = 0, born = calm.matches ? -9 : 0, last = 0, seen = true, raf = 0;
+  const attr = (o, n, size, stride, off) => { const a = gl.getAttribLocation(o.p, n); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, size, gl.FLOAT, false, stride, off) };
+  const mesh = ([b, n], M, blue, heat) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); attr(solid, 'p', 3, 24, 0); attr(solid, 'n', 3, 24, 12); gl.uniform1f(solid.blue, blue); gl.uniform1f(solid.heat, heat); gl.uniformMatrix4fv(solid.M, false, M); gl.drawArrays(gl.TRIANGLES, 0, n) };
+  function paint(now) {
+    raf = 0;
+    const raw = now - last, dt = Math.min(.05, raw / 1000 || 0); last = now;
+    // إذا كان الجهاز بطيئًا نخفض دقة الرسم تلقائيًا بدل التقطيع
+    if (raw > 0 && raw < 250) { slow += (raw - slow) * .05; if (++count > 50 && slow > 21 && res > 1) { res = Math.max(1, res - .25); count = 0 } } t += dt;
+    if (!grab) { yaw *= .95; pitch *= .95 }
+    const k = Math.min(res, devicePixelRatio || 1), w = Math.round(cv.clientWidth * k), H = Math.round(cv.clientHeight * k);
+    if (w && H) {
+      if (cv.width !== w || cv.height !== H) { cv.width = w; cv.height = H }
+      gl.viewport(0, 0, w, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      const f = 3.6, P = [f * H / w, 0, 0, 0, 0, f, 0, 0, 0, 0, -1.0513, -1, 0, 0, -2.0513, 0], age = t - born;
+      const V = T(0, Math.sin(t * 1.1) * .05, -9.6), R = mul(RX(pitch + Math.sin(t * .7) * .12), RY(yaw + Math.sin(t * .55) * .5)), M = mul(V, R);
+      // نبض المثلث مثل الشعار الأصلي
+      const beat = age > 2.2 && age < 3.1 ? (Math.sin(age * 21) > 0 ? 1 : .25) : .88 + Math.sin(t * 2.2) * .12;
+      gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(solid.p); gl.uniformMatrix4fv(solid.P, false, P);
+      let first = 0;
+      parts.forEach((q, i) => {
+        const e = Math.max(0, Math.min(1, (age - .15 - i * .17) / .95)), z = (1 - e) ** 3; if (!i) first = e;
+        if (e <= 0) return;
+        mesh(q.b, mul(M, mul(T(q.d[0] * z, q.d[1] * z, q.d[2] * z), mul(RY(z * 2.4), RX(z * 1.6)))), q.blue * beat, Math.min(1, z * 1.6));
+      });
+      const g = 1 + Math.sin(t * 1.4) * .02; const S = [g, 0, 0, 0, 0, g, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+      mesh(bb, mul(mul(V, mul(RX(pitch * .4), RY(yaw * .4 + Math.sin(t * .55) * .2))), S), 1, .55);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      // التوهج يواجه الشاشة دائمًا خلف المثلث
+      const at = k => M[k] * -1.35 + M[4 + k] * .54 + M[8 + k] * -Z + M[12 + k], glow = T(at(0), at(1), at(2) - .5);
+      gl.useProgram(halo.p); gl.uniformMatrix4fv(halo.P, false, P); gl.uniformMatrix4fv(halo.M, false, glow); gl.uniform1f(halo.k, first * beat * .9);
+      gl.bindBuffer(gl.ARRAY_BUFFER, hb[0]); attr(halo, 'p', 3, 24, 0); gl.drawArrays(gl.TRIANGLES, 0, 6);
+      gl.useProgram(dust.p); gl.uniformMatrix4fv(dust.P, false, P); gl.uniformMatrix4fv(dust.M, false, mul(V, RY(yaw * .3))); gl.uniform1f(dust.t, t); gl.uniform1f(dust.z, H * .16);
+      gl.bindBuffer(gl.ARRAY_BUFFER, sb); attr(dust, 's', 4, 0, 0); gl.drawArrays(gl.POINTS, 0, N); gl.depthMask(true);
+    }
+    if (!calm.matches || grab) go();
+  }
+  const go = () => { if (!raf && seen && !document.hidden) raf = requestAnimationFrame(paint) };
+  cv.addEventListener('pointerdown', e => { grab = [e.clientX, e.clientY]; moved = 0; cv.setPointerCapture(e.pointerId); go() });
+  cv.addEventListener('pointermove', e => { if (!grab) return; const dx = e.clientX - grab[0], dy = e.clientY - grab[1]; moved += Math.abs(dx) + Math.abs(dy); grab = [e.clientX, e.clientY]; yaw += dx * .012; pitch = Math.max(-.8, Math.min(.8, pitch + dy * .008)) });
+  cv.addEventListener('pointerup', () => { if (grab && moved < 6 && !calm.matches) born = t; grab = null });
+  cv.addEventListener('pointercancel', () => grab = null);
+  cv.addEventListener('webglcontextlost', () => { seen = false; flat() });
+  const io = new IntersectionObserver(es => { seen = es.at(-1).isIntersecting; last = performance.now(); go() }); io.observe(cv);
+  const ro = new ResizeObserver(go); ro.observe(cv);
+  document.addEventListener('visibilitychange', () => { last = performance.now(); go() });
+  go();
+}
+
+/* ---------- مشاركة التصويت ---------- */
+const siteLink = () => /^https:\/\//.test(S.url) ? S.url : LIVE ? location.href.split('#')[0] : '(رابط موقعك بعد النشر)';
+const picture = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src });
+// يرسم بطاقة 1080×1350 بهوية الموقع
+async function drawCard(v, smoke) {
+  const T = v.tint || TINTS[0], A = (o) => T + Math.round(o * 255).toString(16).padStart(2, '0');
+  try { await Promise.all(['500 60px Alexandria', '600 60px Alexandria'].map(f => document.fonts.load(f, 'صوت R'))) } catch {}
+  const W = 1080, H = 1350, c = h('canvas', { width: W, height: H }), g = c.getContext('2d');
+  const font = (w, z) => g.font = `${w} ${z}px Alexandria, Tahoma, sans-serif`;
+  const fit = (t, x, y, max, z, w, col, min = 26) => { do font(w, z); while (g.measureText(t).width > max && (z -= 2) > min); while (g.measureText(t).width > max && t.length > 2) t = t.slice(0, -2) + '…'; g.fillStyle = col; g.fillText(t, x, y); };
+  let b = g.createLinearGradient(0, 0, 0, H); b.addColorStop(0, '#262f4a'); b.addColorStop(.6, '#1a2136'); b.addColorStop(1, '#252d47'); g.fillStyle = b; g.fillRect(0, 0, W, H);
+  b = g.createRadialGradient(W / 2, 430, 0, W / 2, 430, 720); b.addColorStop(0, A(.34)); b.addColorStop(1, A(0)); g.fillStyle = b; g.fillRect(0, 0, W, H);
+  if (smoke) try { g.drawImage(await picture(window.SMOKE_STILL), 0, H - W, W, W) } catch {}
+  const corners = (x, y, w, k, l, t) => { g.fillStyle = T; for (const [X, Y, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + k, 1, -1], [x + w, y + k, -1, -1]]) { g.fillRect(X, Y, l * sx, t * sy); g.fillRect(X, Y, t * sx, l * sy) } };
+  corners(36, 36, W - 72, H - 72, 60, 6);
+  g.direction = 'rtl'; g.textBaseline = 'middle';
+  // الشعار واسم الموقع
+  g.save(); g.translate(W - 190, 84); g.scale(.25, .25); for (let i = 9; i > 0; i--) { g.fillStyle = '#66718f'; g.setTransform(.25, 0, 0, .25, W - 190 - i, 84 + i); g.fill(new Path2D(BODY)) } g.setTransform(.25, 0, 0, .25, W - 190, 84); g.fillStyle = '#e9eef9'; g.fill(new Path2D(BODY)); g.fillStyle = T; g.fill(new Path2D(TRI)); g.restore();
+  g.textAlign = 'right'; fit(S.name, W - 215, 134, 700, 46, 500, '#eaf0fb');
+  g.textAlign = 'center';
+  if (v.rows) {
+    fit('اختياراتي', W / 2, 270, 900, 76, 600, '#ffffff');
+    const top = 350, n = Math.min(v.rows.length, 18), rh = Math.min(104, (H - 170 - top) / n), z = Math.min(36, rh * .46);
+    v.rows.slice(0, n).forEach(([cat, name, tint], i) => { const y = top + i * rh; g.fillStyle = tint + '2b'; g.fillRect(80, y, W - 160, rh - 8); g.fillStyle = tint; g.fillRect(W - 86, y, 6, rh - 8); g.textAlign = 'right'; fit(cat, W - 110, y + rh / 2 - 3, 440, z, 400, '#d3dbec', 18); g.textAlign = 'left'; fit(name, 110, y + rh / 2 - 3, 400, z, 600, '#ffffff', 18) });
+  } else {
+    fit('صوّتت لـ', W / 2, 262, 900, 44, 400, '#c3cde2');
+    const x = 250, y = 322, w = 580, k = 660, q = 70, path = new Path2D(`M${x} ${y}H${x + w - q}L${x + w} ${y + q}V${y + k}H${x + q}L${x} ${y + k - q}Z`);
+    g.save(); g.clip(path); b = g.createLinearGradient(x, y, x + w, y + k); b.addColorStop(0, A(.42)); b.addColorStop(1, A(.14)); g.fillStyle = b; g.fillRect(x, y, w, k);
+    let ok = false; if (/^data:image\/jpeg;base64,/.test(v.src || '')) try { const i = await picture(v.src), m = Math.max(w / i.width, k / i.height); g.imageSmoothingQuality = 'high'; g.drawImage(i, x + (w - i.width * m) / 2, y + (k - i.height * m) / 3, i.width * m, i.height * m); ok = true } catch {}
+    if (!ok) { font(500, 260); g.fillStyle = T; g.fillText(v.name.trim().replace(/^ال(?=..)/, '')[0] || '', W / 2, y + k / 2 + 10) }
+    g.restore(); g.strokeStyle = A(.7); g.lineWidth = 3; g.stroke(path); corners(x - 26, y - 26, w + 52, k + 52, 54, 6);
+    fit(v.name, W / 2, 1082, 900, 86, 600, '#ffffff', 40); fit(v.cat, W / 2, 1172, 900, 44, 400, T);
+  }
+  g.textAlign = 'center'; g.direction = 'ltr'; if (LIVE || S.url) fit(siteLink().replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, H - 92, 860, 34, 400, '#c3cde2', 20);
+  return new Promise((ok, no) => { try { c.toBlob(x => x ? ok(x) : no(), 'image/png') } catch (e) { no(e) } });
+}
+const makeCard = v => drawCard(v, true).catch(() => drawCard(v, false));
+let auto = 0;
+function openShare(v) {
+  clearTimeout(auto);
+  const words = (v.rows ? S.sayAll : S.say).replaceAll('{المرشح}', v.name || '').replaceAll('{الفئة}', v.cat || '').replaceAll('{الموقع}', S.name).trim(), text = words + '\n' + siteLink();
+  const back = document.activeElement, img = h('img', { alt: v.rows ? 'صورة كل اختياراتك' : `بطاقة تصويتك لـ ${v.name}` }), note = h('p', { role: 'status' }, 'جارٍ تجهيز الصورة…'), acts = h('div', { className: 'acts' }), wait = h('div', { className: 'shot' }, img);
+  const post = h('a', { className: 'btn line', target: '_blank', rel: 'noopener', href: 'https://x.com/intent/post?text=' + encodeURIComponent(text) }, 'فتح X بالكلام والرابط');
+  const box = h('dialog', { id: 'share', ariaLabel: 'مشاركة التصويت', onclose: () => { if (img.src) URL.revokeObjectURL(img.src); box.remove(); back?.focus?.() } }, h('h2', {}, 'شارك تصويتك'), wait, h('p', { className: 'say' }, text), acts, note, h('button', { type: 'button', className: 'btn line', onclick: () => box.close() }, 'إغلاق'));
+  document.body.append(box); box.showModal();
+  const copy = () => navigator.clipboard?.writeText(text).catch(() => {});
+  makeCard(v).then(blob => {
+    const file = new File([blob], 'my-vote.png', { type: 'image/png' }); img.src = URL.createObjectURL(blob);
+    let can = false; try { can = !!navigator.canShare?.({ files: [file] }) } catch {}
+    if (can) {
+      acts.append(h('button', { type: 'button', className: 'btn', onclick: async () => {
+        copy();
+        try { await navigator.share({ files: [file], text }); note.textContent = 'شكرًا لمشاركتك.' }
+        catch (e) { if (e.name !== 'AbortError') note.textContent = 'ما فتحت المشاركة. اضغط مطولًا على الصورة واحفظها، ثم افتح X.' }
+      } }, 'مشاركة الصورة'), post);
+      note.textContent = 'اختر X من القائمة. إذا ما ظهر الكلام، الصقه: نسخناه لك.';
+    } else {
+      acts.append(LIVE ? h('a', { className: 'btn', href: img.src, download: 'my-vote.png' }, 'حفظ الصورة') : '', post);
+      note.textContent = LIVE ? 'احفظ الصورة، ثم افتح X وأرفقها مع التغريدة.' : 'في المعاينة: اضغط مطولًا على الصورة لحفظها. زر المشاركة المباشر يظهر بعد النشر.';
+    }
+  }).catch(() => { wait.remove(); acts.append(post); note.textContent = 'تعذر تجهيز الصورة، وتقدر تشارك الكلام والرابط.' });
+}
+const shareOne = async p => { const o = p.options.find(x => x.id === voted()[p.id]); if (o) openShare({ tint: tintOf(p), name: o.name, cat: p.title, src: (await photos(p.id))[o.id] }) };
+const allPicks = () => (polls || []).map(p => [p.title, p.options.find(o => o.id === voted()[p.id])?.name, tintOf(p)]).filter(x => x[1]);
+const shareAll = () => openShare({ rows: allPicks() });
+
+/* ---------- الرئيسية ---------- */
+function drawWho() {
+  if (store.get('name') && !entered()) return $('who').replaceChildren(waiting());
+  const n = entered();
+  if (!n) { const m = [S.door, closed(), S.check].join(); if ($('who').dataset.m !== m || !$('who').querySelector('form,.tick')) { $('who').dataset.m = m; $('who').replaceChildren(h('p', {}, 'اكتب اسم حسابك في كيك لتدخل'), nameForm()) } }
+  else if (S.paused && !closed()) $('who').replaceChildren(h('p', {}, 'التصويت متوقف مؤقتًا. ارجع بعد قليل.'));
+  else if (closed()) $('who').replaceChildren(h('p', {}, 'أهلًا ', h('bdi', {}, n)));
+  else $('who').replaceChildren(h('p', {}, 'أهلًا ', h('bdi', {}, n)), h('button', { className: 'btn', onclick: () => { const p = nextOpen(); if (p) location.hash = p.id; else shareAll() } }, nextOpen() ? 'ابدأ التصويت' : 'شارك كل اختياراتي'));
+}
+// الفئات التي تُحسب في التقدم: المفتوحة وفيها مرشحون، أو التي صوّت فيها
+const counted = () => polls.filter(p => voted()[p.id] || p.open && p.options.length);
+const nextOpen = not => (polls || []).find(p => p.open && p.options.length && !voted()[p.id] && p.id !== not);
+
+function drawHome() {
+  show('home');
+  $('htitle').textContent = S.title; $('hsub').textContent = S.text;
+  $('wall').hidden = !winners.length;
+  $('wins').replaceChildren(...winners.map(w => h('div', { className: 'win nom' }, pic(w.name, w.src), h('h3', {}, w.name), h('p', {}, w.title))));
+  if (!polls) { $('who').replaceChildren(h('p', {}, 'جارٍ التحميل…')); return $('list').replaceChildren() }
+  drawWho();
+  const v = voted(), done = polls.filter(p => v[p.id]).length;
+  $('prog').textContent = done ? `صوّتّ في ${done} من ${counted().length}` : '';
+  $('list').replaceChildren(...(polls.length ? polls.map(p => h('a', { className: 'cat' + (v[p.id] ? ' ok' : ''), href: '#' + p.id, style: '--tint:' + tintOf(p) }, h('div', {}, icon(v[p.id] ? SEAL : STAR),
+    h('h3', {}, p.title), h('span', {}, v[p.id] ? 'تم تصويتك' : S.paused && !closed() ? 'متوقفة مؤقتًا' : closed() || !p.open ? 'مغلقة' : nominees(p.options.length))))) : [h('p', { className: 'empty' }, 'الفئات تُضاف قريبًا.')]));
+  focusCat(Math.max(1, polls.indexOf(nextOpen())), true);
+}
+
+/* ---------- صفحة الفئة ---------- */
+async function drawPoll(id) {
+  show('poll');
+  const box = $('poll'), me = run;
+  if (!polls) return box.replaceChildren(h('p', { className: 'empty' }, 'جارٍ فتح الفئة…'));
+  const p = polls.find(x => x.id === id);
+  if (!p) return box.replaceChildren(h('p', { className: 'empty' }, 'هذه الفئة غير موجودة.'), h('a', { className: 'btn', href: '#home' }, 'كل الفئات'));
+  const mine = voted()[p.id], canVote = !mine && p.open && !stopped();
+  const copy = h('button', { className: 'btn line', type: 'button', onclick: async () => {
+    try { await navigator.clipboard.writeText(location.href.split('#')[0] + '#' + p.id); copy.textContent = 'تم نسخ الرابط' } catch { copy.textContent = 'انسخ الرابط من شريط العنوان' }
+  } }, 'نسخ رابط الفئة');
+  const next = nextOpen(p.id), top = h('div'), sub = p.desc || (canVote ? 'اختر مرشحًا واحدًا ثم أرسل صوتك' : '');
+  const msg = h('p', { className: 'msg', role: 'alert' }), send = h('button', { className: 'btn', disabled: true }, 'اختر مرشحك');
+  const cards = p.options.map(o => h('label', { className: 'nom' + (o.id === mine ? ' mine' : '') }, pic(o.name), h('bdi', {}, o.name), canVote && h('input', { type: 'radio', name: 'c', value: o.id })));
+  if (mine) top.append(h('div', { className: 'seal', role: 'status' }, icon(SEAL), h('span', {}, next || closed() ? 'تم تسجيل صوتك' : 'اكتملت أصواتك، شكرًا لك')), h('div', { className: 'acts shr' }, h('button', { type: 'button', className: 'btn', onclick: () => shareOne(p) }, 'شارك تصويتك على X'), allPicks().length > 1 && h('button', { type: 'button', className: 'btn line', onclick: shareAll }, 'شارك كل اختياراتي')));
+  else if (!canVote) top.append(h('p', { className: 'seal' }, S.paused && !closed() ? 'التصويت متوقف مؤقتًا' : 'انتهى التصويت في هذه الفئة'));
+  const form = h('form', {
+    onchange: () => { send.disabled = false; send.textContent = 'إرسال صوتي لـ ' + (p.options.find(o => o.id === form.querySelector(':checked')?.value)?.name || '') },
+    onsubmit: async e => {
+      e.preventDefault();
+      const pick = form.querySelector(':checked')?.value;
+      if (!pick || send.disabled) return;
+      const label = send.textContent;
+      send.disabled = true; send.textContent = 'جارٍ الإرسال…'; msg.textContent = '';
+      try { await api.vote(p.id, pick); setVoted(p.id, pick) }
+      catch {
+        const old = await api.mine(p.id).catch(() => null);
+        if (!old) { send.disabled = false; send.textContent = label; msg.textContent = 'لم يصل صوتك. حاول مرة ثانية.'; return }
+        setVoted(p.id, old);
+      }
+      if (route() !== p.id) return;
+      draw(); scrollTo(0, 0); confetti();
+      // ينتقل وحده للفئة التالية، إلا إذا كانت النسب ظاهرة ليلحق يقرأها
+      const now = run, nx = nextOpen(p.id);
+      if (nx && !S.live) auto = setTimeout(() => { if (now === run && !stopped()) location.hash = nx.id }, 3200);
+    }
+  }, h('fieldset', { className: 'grid', ariaLabel: 'المرشحون' }, cards), !cards.length && h('p', { className: 'empty' }, 'المرشحون يُضافون قريبًا.'), canVote && cards.length > 0 && h('div', { className: 'send' }, msg, send));
+  const total = counted().length || 1, did = polls.filter(x => voted()[x.id]).length, bar = h('b');
+  bar.style.width = did / total * 100 + '%';
+  box.replaceChildren(h('div', { className: 'prog' }, h('span', {}, `صوّتّ في ${did} من ${total}`), h('i', {}, bar)), h('h1', {}, p.title), h('p', { className: 'sub' }, sub), top, form,
+    h('div', { className: 'nav' }, next && !closed() && h('a', { className: 'btn line', href: '#' + next.id }, mine ? 'الفئة التالية' : 'تخطي إلى فئة ثانية'), copy, h('a', { className: 'btn line', href: '#home' }, 'كل الفئات')));
+  photos(p.id).then(ph => { if (me === run) p.options.forEach((o, i) => ph[o.id] && cards[i].querySelector('.pic').replaceWith(pic(o.name, ph[o.id]))) });
+  if (S.live && (mine || closed())) try {
+    const c = await api.counts(p), t = c.reduce((a, b) => a + b, 0);
+    if (me === run) p.options.forEach((o, i) => { const pc = t ? Math.round(c[i] / t * 100) : 0, b = h('b'); b.style.width = pc + '%'; cards[i].append(h('i', {}, b), h('small', {}, pc + '%')) });
+  } catch {}
+}
+
+/* ---------- التشغيل ---------- */
+function frame() {
+  $('bname').textContent = document.title = S.name;
+  $('links').replaceChildren(...Object.keys(LINKS).filter(k => /^https:\/\//.test(S[k] || '')).map(k => h('a', { href: S[k], target: '_blank', rel: 'noopener' }, LINKS[k])));
+}
+function tick() {
+  $('clock').hidden = closed(); $('clockbox').hidden = !S.endsAt;
+  $('clabel').textContent = closed() ? 'انتهى التصويت' : 'يقفل التصويت بعد';
+  const s = Math.max(0, Math.floor((S.endsAt - Date.now()) / 1000));
+  [['cd', s / 86400], ['ch', s / 3600 % 24], ['cm', s / 60 % 60], ['cs', s % 60]].forEach(([i, v]) => {
+    const t = String(Math.floor(v)).padStart(2, '0'), e = $(i);
+    if (e.textContent === t) return;
+    e.textContent = t;
+    if (!calm.matches) e.animate([{ transform: 'rotateX(-88deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'ease-out' });
+  });
+  if (wasClosed === false && closed()) draw();
+  wasClosed = closed();
+}
+function draw() {
+  run++;
+  // لا أحد يدخل أي صفحة قبل تسجيل اسمه، حتى من رابط فئة مباشر
+  const r = route(), gate = !entered();
+  document.body.classList.toggle('gate', gate);
+  const here = !gate && (polls || []).find(p => p.id === r);
+  document.body.style.setProperty('--tint', here ? tintOf(here) : TINTS[0]);
+  if (gate) return drawHome();
+  if (r === 'home' || !api) drawHome(); else drawPoll(r);
+}
+const fail = () => { if (!polls) { show('home'); $('who').replaceChildren(h('p', {}, 'تعذر الاتصال. تأكد من الإنترنت ومن إعدادات config.js.')) } };
+$('demo').hidden = LIVE;
+$('again').onclick = () => { const v = store.get('voters'); if (v) { delete v.me; store.set('voters', v) } for (const k of ['name', 'status']) store.set(k, null); store.set('voted', {}); history.replaceState(null, '', '#home'); $('who').replaceChildren(); draw(); scrollTo(0, 0) };
+addEventListener('hashchange', () => {
+  draw(); scrollTo(0, 0);
+  if (!calm.matches && !$('poll').hidden) $('poll').animate([{ opacity: 0, transform: 'translateX(-36px)' }, { opacity: 1, transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' });
+});
+frame(); tick(); draw(); setInterval(tick, 1000);
+$('mark').append(icon(MARK));
+try { emblem($('cup')) } catch { $('cup')?.replaceWith(Object.assign(icon(MARK).firstChild, { id: 'flat' })) }
+// نعيد الرسم فقط إذا تغيّر شيء ظاهر في الصفحة الحالية، حتى لا يضيع اختيار المصوّت
+let last = {};
+connect(() => {
+  const now = { all: JSON.stringify([S, polls, winners]), S: JSON.stringify(S) }, r = route(), first = !last.all;
+  for (const p of polls) now[p.id] = JSON.stringify(p);
+  const same = r === 'home' || !entered() ? now.all === last.all : now.S === last.S && now[r] === last[r];
+  last = now; frame(); tick();
+  if (first || !same) draw();
+  listen();
+}, fail).then(() => {
+  // في المعاينة فقط: صاحب الموقع يفتح لوحة التحكم فوق الصفحة
+  if (!LIVE) api.onAdmin(() => { window.voteOwner = api.isAdmin(); $('openadmin').hidden = !voteOwner });
+});
+window.openLink = u => { if (!/^https:\/\//.test(u)) return; const a = h('a', { href: u, target: '_blank', rel: 'noopener' }); a.style.display = 'none'; document.body.append(a); a.click(); a.remove() };
+$('openadmin').onclick = () => {
+  const shut = h('button', { className: 'btn line' , onclick: () => { box.remove(); document.body.classList.remove('adm'); draw(); $('openadmin').focus() } }, 'رجوع للموقع');
+  const box = h('div', { id: 'panel' }, shut, h('iframe', { src: 'admin.html', title: 'لوحة التحكم' }));
+  document.body.classList.add('adm'); document.body.append(box); shut.focus();
+};
+</script>
+</body>
+</html>

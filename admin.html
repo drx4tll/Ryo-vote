@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>لوحة التحكم</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+#admin{padding-block:30px 60px;max-width:760px}
+#admin h1{font-size:40px}#admin h2{font-size:29px;margin-top:34px}
+#admin form,.item{background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:20px;margin-top:14px;display:grid;gap:14px}
+#admin label.f{display:grid;gap:4px;font-weight:600;font-size:15px}
+.chk{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:600;font-size:15px}.chk input{width:24px;height:24px;accent-color:var(--blue)}
+#admin input:not([type=checkbox],[type=file]),textarea{width:100%;min-height:50px;padding:9px 14px;border:1px solid var(--edge);border-radius:6px;background:var(--well);color:var(--text);font-weight:400;font-size:17px}
+.ol{display:flex;gap:8px;align-items:center}
+.ol label{position:relative;flex:none;width:50px;height:60px;cursor:pointer}.ol .pic{width:50px;height:60px;font:600 13px Alexandria,sans-serif}
+.ol label input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.ol button{flex:none;width:46px;height:50px;border:0;border-radius:6px;background:color-mix(in srgb,var(--tint) 16%,transparent);color:var(--text);font-size:22px;cursor:pointer}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.item h3{font-size:25px}.item .btn{min-height:44px;padding:4px 18px;font-size:15px}
+.row span{display:flex;justify-content:space-between;gap:12px;font-size:16px}
+.row i{display:block;height:10px;border-radius:9px;background:#ffffff1f;overflow:hidden}.row b{display:block;height:100%;background:var(--tint)}
+.item hr{width:100%;border:0;border-top:1.5px dashed var(--edge);margin:4px 0}.item summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:600}
+.codes{font:16px/2 ui-monospace,Menlo,monospace;word-spacing:6px;max-height:260px;overflow:auto}
+.vr{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--edge);padding-top:10px}.vr small{display:block;color:var(--mist)}.his{background:var(--well);border:1px solid var(--edge);border-radius:6px;padding:10px 14px}.his p{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.his span{color:var(--mist)}
+#admin select{width:100%;min-height:50px;padding:9px 14px;border:1px solid var(--edge);border-radius:6px;background:var(--well);color:var(--text);font:inherit}
+.item>div:has(>.led){display:grid;gap:14px}.led{max-height:60vh;overflow-y:auto}.led>div{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--edge)}.led small{color:var(--mist)}
+.vr{flex-wrap:wrap}.vr>.kick{flex:1 1 130px}
+.kick{display:block;min-height:44px;padding:8px 0;color:var(--sky);text-decoration:none;text-align:right}.kick b{font-weight:500;font-size:17px;unicode-bidi:isolate;overflow-wrap:anywhere}.kick:hover b{text-decoration:underline}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:18px 0 6px;scrollbar-width:none}.tabs button{flex:none;min-height:46px;padding:0 18px;border-radius:6px;border:1px solid var(--edge);background:color-mix(in srgb,var(--tint) 7%,transparent);color:var(--text);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--tint);color:var(--dark)}
+#admin option{background:#1d253b;color:var(--text)}
+.sw{display:flex;flex-wrap:wrap;gap:10px;border:0;padding:0;margin:0}.sw legend{font-weight:600;font-size:15px;margin-bottom:8px}.sw label{position:relative;width:46px;height:46px;border-radius:8px;background:var(--c);cursor:pointer}.sw label:first-of-type{width:auto;padding:0 14px;line-height:46px;border:1px solid var(--edge)}
+.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}.sw label:has(:checked){outline:3px solid var(--text);outline-offset:3px}
+</style>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+<header><div class="wrap"><span id="brand"><span id="mark"></span><span id="bname">لوحة التحكم</span></span><a id="site" href="./" target="_blank" rel="noopener">فتح الموقع</a></div></header>
+<main><section id="admin" class="wrap"><p class="empty">جارٍ التحميل…</p></section></main>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script>
+// صلاحيات المسؤول موجودة في هذه الصفحة فقط، والخادم هو من يسمح بها
+window.adminApi = ({ A, U, F, db, lock }) => {
+  const adm = A.initializeApp(C.firebase, 'admin'); lock(adm);
+  const aAuth = U.getAuth(adm), aDb = F.getFirestore(adm);
+  let okAdmin = false;
+  const put = v => F.setDoc(F.doc(aDb, 'site', 'main'), v, { merge: true });
+  return {
+    isAdmin: () => okAdmin, checking: () => false,
+    // الخادم هو من يقرر: أي حساب غير حساب المسؤول يخرج فورًا
+    onAdmin(f) {
+      U.onAuthStateChanged(aAuth, async u => {
+        okAdmin = false;
+        if (u) try { await F.getDoc(F.doc(aDb, 'voters', 'admin-check')); okAdmin = true } catch (e) { if (e.code === 'permission-denied') { await U.signOut(aAuth); return } }
+        f();
+      });
+    },
+    async login(e, p) {
+      await U.signInWithEmailAndPassword(aAuth, e, p);
+      try { await F.getDoc(F.doc(aDb, 'voters', 'admin-check')) } catch (x) { if (x.code === 'permission-denied') throw Error('denied'); throw x }
+    },
+    logout: () => U.signOut(aAuth),
+    async counts(p) {
+      const col = F.collection(aDb, 'polls', p.id, 'votes');
+      return Promise.all(p.options.map(async o => (await F.getCountFromServer(F.query(col, F.where('choice', '==', o.id)))).data().count));
+    },
+    // أصوات فئة واحدة مع أسماء الحسابات، على دفعات حتى لا تُستهلك الحصة المجانية
+    async votes(p, after) {
+      const q = [F.orderBy('at', 'desc'), ...(after ? [F.startAfter(after)] : []), F.limit(300)], snap = await F.getDocs(F.query(F.collection(aDb, 'polls', p.id, 'votes'), ...q));
+      const known = Object.fromEntries((people || []).map(v => [v.id, v.user]));
+      const list = await Promise.all(snap.docs.map(async d => { const v = d.data(); return { id: d.id, choice: v.choice, at: v.at?.toMillis?.() ?? v.at, user: known[d.id] || (known[d.id] = (await F.getDoc(F.doc(aDb, 'voters', d.id))).data()?.user || '؟') } }));
+      list.next = snap.docs.length === 300 ? snap.docs.at(-1) : null;
+      return list;
+    },
+    async votesOf(id) {
+      const o = {};
+      await Promise.all(polls.map(async p => { const s = await F.getDoc(F.doc(aDb, 'polls', p.id, 'votes', id)); if (s.exists()) o[p.id] = s.data().choice }));
+      return o;
+    },
+    watchVoters(f) { F.onSnapshot(F.query(F.collection(aDb, 'voters'), F.orderBy('at', 'desc'), F.limit(500)), s => f(s.docs.map(d => { const v = d.data(); return { ...v, id: d.id, at: v.at?.toMillis?.() ?? v.at } })), () => f(null)) },
+    // يحذف أصواته من كل الفئات، ويفك حجز الاسم ليدخل به صاحبه الحقيقي
+    async kickOut(v) {
+      const b = F.writeBatch(aDb);
+      b.update(F.doc(aDb, 'voters', v.id), { status: 'ban' }); b.delete(F.doc(aDb, 'names', v.user));
+      polls.forEach(p => b.delete(F.doc(aDb, 'polls', p.id, 'votes', v.id)));
+      await b.commit();
+    },
+    saveSettings: settings => put({ settings }),
+    async savePoll(p, ph) {
+      const { id, ...r } = p;
+      if (ph) await F.setDoc(F.doc(aDb, 'media', id), { photos: ph });
+      await put({ settings: { ...S }, polls: { [id]: { ...r, ids: r.options.map(o => o.id) } } });
+    },
+    removePoll: id => put({ polls: { [id]: F.deleteField() } }),
+    announce: list => F.setDoc(F.doc(aDb, 'site', 'winners'), { list })
+  };
+};
+
+let editing = null, tab = 0, last = '', note = '';
+/* ---------- لوحة التحكم ---------- */
+const BAD = 'لم يتم الحفظ. تأكد من الإنترنت وأن رقم المسؤول في القواعد صحيح.';
+const field = (id, label, value, props = {}) => { const i = h(props.rows ? 'textarea' : 'input', { id, value: value ?? '', ...props }); return [i, h('label', { className: 'f' }, label, i)] };
+const twice = (text, sure, f, cls = 'line') => { let on; const b = h('button', { type: 'button', className: 'btn ' + cls, onclick: () => { if (on) return f(b); on = true; b.textContent = sure } }, text); return b };
+
+function drawAdmin() {
+  const box = $('admin'), me = run;
+  if (!api.isAdmin()) {
+    if (!LIVE) return box.replaceChildren(h('p', { className: 'empty' }, api.checking() ? 'جارٍ التحقق…' : 'هذه الصفحة لصاحب الموقع فقط.'));
+    const [em, l1] = field('a-mail', 'البريد', '', { type: 'email', required: true, autocomplete: 'username', dir: 'ltr' }), [pw, l2] = field('a-pass', 'كلمة المرور', '', { type: 'password', required: true, autocomplete: 'current-password', dir: 'ltr' }), msg = h('p', { className: 'msg', role: 'alert' }, note);
+    return box.replaceChildren(h('h1', {}, 'لوحة التحكم'), h('form', { onsubmit: async e => {
+      e.preventDefault(); note = msg.textContent = '';
+      try { await api.login(em.value.trim(), pw.value) } catch (x) { note = msg.textContent = x.message === 'denied' ? 'هذا الحساب ليس حساب المسؤول. إذا كان حسابك، تأكد من رقم المسؤول في قواعد Firebase.' : 'ما تم الدخول. تأكد من البريد وكلمة المرور والإنترنت.'; if (!msg.isConnected) draw() }
+    } }, l1, l2, h('button', { className: 'btn dark' }, 'دخول'), msg));
+  }
+  if (!polls) return box.replaceChildren(h('p', { className: 'empty' }, 'جارٍ التحميل…'));
+  if (editing) return box.replaceChildren(editor(editing));
+
+  const items = polls.map((p, i) => {
+    const res = h('div', {}, 'جارٍ حساب الأصوات…'), msg = h('p', { className: 'msg', role: 'alert' });
+    const act = f => async () => { try { await f() } catch { msg.textContent = BAD } };
+    api.counts(p, true).then(c => {
+      const t = c.reduce((a, b) => a + b, 0);
+      if (me === run) res.replaceChildren(h('p', {}, 'مجموع الأصوات: ' + t), ...p.options.map((o, k) => [o, c[k]]).sort((a, b) => b[1] - a[1]).map(([o, n]) => { const b = h('b'); b.style.width = (t ? n / t * 100 : 0) + '%'; return h('div', { className: 'row' }, h('span', {}, h('bdi', {}, o.name), h('bdi', {}, String(n))), h('i', {}, b)) }));
+    }).catch(() => res.textContent = 'تعذر حساب الأصوات. تأكد أن رقم المسؤول في القواعد صحيح.');
+    return h('div', { className: 'item', style: '--tint:' + tintOf(p) }, h('h3', {}, p.title), res, h('div', { className: 'acts' },
+      h('button', { className: 'btn dark', onclick: async () => { const ph = await photos(p.id); editing = { ...structuredClone(p), ph: { ...ph } }; draw(); scrollTo(0, 0) } }, 'تعديل'),
+      i > 0 && h('button', { className: 'btn line', onclick: act(async () => { const q = polls[i - 1], a = p.order, b = q.order; await api.savePoll({ ...p, order: b }); await api.savePoll({ ...q, order: a }) }) }, 'رفع لأعلى'),
+      h('button', { className: 'btn line', onclick: act(() => api.savePoll({ ...p, open: !p.open })) }, p.open ? 'إغلاق' : 'فتح'),
+      twice('حذف', 'اضغط ثانية لتأكيد الحذف', act(() => api.removePoll(p.id)))), msg);
+  });
+  const amsg = h('p', { className: 'msg', role: 'alert' });
+  const announce = twice(winners.length ? 'تحديث الفائزين' : 'إعلان الفائزين', 'اضغط ثانية ليظهروا للجميع', async b => {
+    b.disabled = true; amsg.textContent = '';
+    try {
+      const list = [];
+      for (const p of polls) {
+        const c = await api.counts(p, true), max = Math.max(0, ...c), ph = max ? await photos(p.id) : {};
+        if (max) p.options.forEach((o, i) => c[i] === max && list.push({ title: p.title, name: o.name, src: ph[o.id] || '' }));
+      }
+      if (!list.length) amsg.textContent = 'لا توجد أصوات حتى الآن.'; else await api.announce(list);
+    } catch { amsg.textContent = BAD }
+    if (b.isConnected) { b.disabled = false }
+  }, 'dark');
+  const bulk = h('textarea', { id: 'c-bulk', rows: 4, placeholder: 'أفضل عضو\nأفضل مصمم' }), bm = h('p', { className: 'msg', role: 'alert' });
+  const many = h('form', { onsubmit: async e => {
+    e.preventDefault(); bm.textContent = '';
+    const names = bulk.value.split('\n').map(x => x.trim().slice(0, 80)).filter(Boolean);
+    if (!names.length) return bm.textContent = 'اكتب اسم فئة واحدة على الأقل.';
+    try { let o = Date.now(); for (const title of names) { await api.savePoll({ id: newId(), title, desc: '', order: o++, open: true, options: [] }) } } catch { bm.textContent = BAD }
+  } }, h('label', { className: 'f' }, 'إضافة عدة فئات: كل اسم في سطر', bulk), h('button', { className: 'btn dark' }, 'إضافة الفئات'), bm);
+  const one = h('button', { className: 'btn', onclick: () => { editing = { id: newId(), title: '', desc: '', order: Date.now(), open: true, options: [], ph: {} }; draw(); scrollTo(0, 0) } }, 'فئة جديدة');
+  const win = h('div', { className: 'item' }, h('p', {}, 'يظهر الأعلى أصواتًا في كل فئة أعلى الصفحة الرئيسية. عند التعادل يظهر الجميع.'), h('div', { className: 'acts' }, announce, winners.length > 0 && h('button', { className: 'btn line', onclick: () => api.announce([]).catch(() => amsg.textContent = BAD) }, 'إخفاء الفائزين')), amsg);
+  const tabs = [['المصوتون', desk()], ['التصويتات', ledger()], ['الفئات', h('div', { style: 'margin-top:14px' }, one, many, ...items)], ['الحماية', guard()], ['الفائزون', win], ['الإعدادات', settingsForm()]];
+  const btns = tabs.map(([t], i) => h('button', { type: 'button', id: 'tab' + i, onclick: () => pick(i) }, t));
+  const pick = i => { tab = i; tabs[i][1].load?.(); tabs.forEach(([, e], k) => { e.hidden = k !== i; btns[k].ariaPressed = String(k === i) }) };
+  pick(tab);
+  box.replaceChildren(h('h1', {}, 'لوحة التحكم'), LIVE ? h('button', { className: 'btn line', onclick: () => api.logout() }, 'خروج') : '', h('div', { className: 'tabs' }, btns), ...tabs.map(x => x[1]));
+  drawDesk();
+}
+
+// ضغطة على الاسم تفتح حسابه في كيك
+const kick = (user, note) => h('a', { className: 'kick', href: 'https://kick.com/' + encodeURIComponent(user), target: '_blank', rel: 'noopener noreferrer', title: 'فتح حسابه في كيك' }, h('b', { dir: 'ltr' }, user + ' ↗'), note ? h('small', {}, note) : '');
+/* المصوتون: تتحدث لحالها مع كل دخول جديد */
+let people = null, watching = false, find = '';
+const ago = t => { const m = Math.floor((Date.now() - t) / 6e4); return !t || m < 1 ? 'الآن' : m < 60 ? `قبل ${m} د` : m < 1440 ? `قبل ${Math.floor(m / 60)} س` : `قبل ${Math.floor(m / 1440)} يوم` };
+function desk() {
+  if (!watching) { watching = true; api.watchVoters(v => { people = v; drawDesk() }) }
+  const q = h('input', { id: 'd-find', type: 'search', placeholder: 'ابحث باسم الحساب', ariaLabel: 'بحث', dir: 'auto', value: find, oninput: () => { find = q.value; drawDesk() } });
+  return h('div', {}, h('div', { className: 'item' }, h('p', {}, 'اضغط على الاسم ينقلك لحسابه في كيك. وهمي؟ احذفه.'), q, h('p', { id: 'd-msg', className: 'msg', role: 'alert' })), h('div', { id: 'd-list' }));
+}
+function drawDesk() {
+  const list = $('d-list'); if (!list) return;
+  if (!people) return list.replaceChildren(h('p', { className: 'empty' }, 'جارٍ التحميل…'));
+  const f = find.trim().replace(/^@/, '').toLowerCase(), sort = people.filter(v => v.user && v.user.includes(f)).sort((a, b) => (b.at || Infinity) - (a.at || Infinity));
+  const peek = v => {
+    const b = h('button', { type: 'button', className: 'btn line', ariaExpanded: 'false', onclick: async () => {
+      const at = b.closest('.vr'), old = at.nextElementSibling;
+      if (old?.classList.contains('his')) { old.remove(); b.ariaExpanded = 'false'; return }
+      b.disabled = true;
+      try { const o = await api.votesOf(v.id); at.after(h('div', { className: 'his' }, Object.keys(o).length ? polls.filter(p => o[p.id]).map(p => h('p', {}, h('span', {}, p.title), h('bdi', {}, pickName(p, o[p.id])))) : h('p', {}, 'لم يصوّت حتى الآن.'))); b.ariaExpanded = 'true' } catch { $('d-msg').textContent = 'تعذر تحميل أصواته.' }
+      b.disabled = false;
+    } }, 'أصواته');
+    return b;
+  };
+  const row = v => h('div', { className: 'vr' }, kick(v.user, [v.level != null && 'لفل ' + v.level, v.born && 'حساب من ' + v.born.slice(0, 7), ago(v.at)].filter(Boolean).join(' · ')),
+    v.status === 'ok' ? peek(v) : '', v.status === 'ok' ? twice('حذف', 'تأكيد الحذف', async () => { $('d-msg').textContent = ''; try { await api.kickOut(v) } catch { $('d-msg').textContent = BAD } }) : '');
+  const block = (t, a, none) => a.length || none ? h('div', { className: 'item' }, h('h3', {}, `${t} (${a.length}${people.length === 500 ? '+' : ''})`), ...a.slice(0, 100).map(row), a.length > 100 ? h('p', {}, 'يظهر آخر 100. استخدم البحث للباقي.') : a.length ? '' : h('p', {}, none)) : '';
+  list.replaceChildren(block('المصوتون', sort.filter(v => v.status === 'ok'), f ? 'لا توجد نتيجة.' : 'لم يدخل أحد حتى الآن.'), block('المحذوفون', sort.filter(v => v.status !== 'ok')));
+}
+
+/* كل التصويتات: من صوّت لمن، فئة فئة */
+const pickName = (p, c) => p.options.find(o => o.id === c)?.name || 'مرشح محذوف';
+let seePoll = null, seeWho = '';
+function ledger() {
+  const box = h('div', {}), sel = h('select', { id: 'l-poll', ariaLabel: 'الفئة' }, polls.map(p => h('option', { value: p.id }, p.title))), msg = h('p', { className: 'msg', role: 'alert' });
+  if (!polls.length) return h('div', { className: 'item' }, h('p', {}, 'أضف فئة أولًا من قسم الفئات.'));
+  if (polls.some(p => p.id === seePoll)) sel.value = seePoll;
+  const stamp = t => t ? new Date(t).toLocaleString('ar', { numberingSystem: 'latn', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  const clip = async (b, rows) => { try { await navigator.clipboard.writeText(rows.map(x => x.join('\t')).join('\n')); b.textContent = 'تم النسخ، الصقه في Excel' } catch { b.textContent = 'تعذر النسخ' } };
+  let turn = 0;
+  const load = async () => {
+    const me = ++turn, p = polls.find(x => x.id === sel.value); seePoll = p.id; msg.textContent = '';
+    box.replaceChildren(h('p', { className: 'empty' }, 'جارٍ تحميل الأصوات…'));
+    let list; try { list = await api.votes(p) } catch { if (me === turn) box.replaceChildren(h('p', { className: 'empty' }, 'تعذر تحميل الأصوات. تأكد من الإنترنت.')); return }
+    if (me === turn) paint(p, list);
+  };
+  const paint = (p, list) => {
+    const n = {}; list.forEach(v => n[v.choice] = (n[v.choice] || 0) + 1);
+    const who = h('select', { id: 'l-who', ariaLabel: 'المرشح', onchange: () => { seeWho = who.value; rows() } }, h('option', { value: '' }, `كل المرشحين (${list.length}${list.next ? '+' : ''})`), p.options.map(o => h('option', { value: o.id }, `${o.name} (${n[o.id] || 0})`)));
+    who.value = p.options.some(o => o.id === seeWho) ? seeWho : '';
+    const out = h('div', { className: 'led' }), more = h('button', { type: 'button', className: 'btn line', onclick: async () => { more.disabled = true; try { const x = await api.votes(p, list.next), all = list.concat(x); all.next = x.next; paint(p, all) } catch { more.disabled = false; msg.textContent = 'تعذر تحميل البقية.' } } }, 'تحميل أصوات أقدم');
+    const rows = () => { const a = list.filter(v => !who.value || v.choice === who.value); out.replaceChildren(...(a.length ? a.map(v => h('div', {}, kick(v.user), h('bdi', {}, pickName(p, v.choice)), h('small', {}, stamp(v.at)))) : [h('p', {}, 'لا توجد أصوات هنا حتى الآن.')])) };
+    rows();
+    const cp = h('button', { type: 'button', className: 'btn line', onclick: () => clip(cp, [['الحساب', 'الاختيار', 'الوقت'], ...list.map(v => [v.user, pickName(p, v.choice), stamp(v.at)])]) }, 'نسخ هذي الفئة');
+    box.replaceChildren(who, out, h('div', { className: 'acts' }, list.next ? more : '', cp, h('button', { type: 'button', className: 'btn line', onclick: load }, 'تحديث')));
+  };
+  sel.onchange = () => { seeWho = ''; load() };
+  const el = h('div', { className: 'item' }, h('strong', {}, 'كل التصويتات'), h('p', {}, 'اختر الفئة، ويظهر كل حساب ولمن صوّت.'), sel, box, msg);
+  el.load = load;
+  return el;
+}
+
+function guard() {
+  const msg = h('p', { className: 'msg', role: 'alert' }), flip = k => async () => { try { await api.saveSettings({ ...S, [k]: !S[k] }) } catch { msg.textContent = BAD } };
+  const [ch, c1] = field('k-chan', 'قناتك في كيك', S.chan, { dir: 'ltr', maxLength: 40, required: true }), [lv, c2] = field('k-level', 'أقل لفل (0 يعني بدون شرط)', S.minLevel, { type: 'number', min: 0, max: 100 }), [dy, c3] = field('k-days', 'أقل عمر للحساب بالأيام (0 يعني بدون شرط)', S.minDays, { type: 'number', min: 0, max: 3000 });
+  const on = h('input', { id: 'k-on', type: 'checkbox', checked: S.check }), fo = h('input', { id: 'k-follow', type: 'checkbox', checked: S.needFollow }), km = h('p', { className: 'msg', role: 'alert' }), kb = h('button', { className: 'btn dark' }, 'حفظ الشروط');
+  const checks = h('form', { onsubmit: async e => {
+    e.preventDefault(); km.textContent = '';
+    const chan = ch.value.trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?kick\.com\//, '').replace(/[/?#].*$/, ''), whole = x => Math.max(0, Math.floor(+x.value) || 0);
+    if (!/^[a-z0-9_-]{2,40}$/.test(chan)) return km.textContent = 'اكتب اسم القناة مثل ما هو في رابطها.';
+    try { await api.saveSettings({ ...S, check: on.checked, chan, minLevel: whole(lv), minDays: whole(dy), needFollow: fo.checked }); kb.textContent = 'تم الحفظ' } catch { km.textContent = BAD }
+  } }, h('strong', {}, 'فحص حساب كيك'), LIVE && !C.kickCheck ? h('p', { className: 'msg' }, 'الفاحص غير مركّب. حط رابطه في config.js، أو أطفئ الفحص ليدخل الناس.') : '', h('label', { className: 'chk' }, on, 'فحص الحساب قبل الدخول'), c1, c2, c3, h('label', { className: 'chk' }, fo, 'لازم يتابع القناة'), h('p', {}, 'الشروط تطبق على من يدخل بعد الحفظ.'), kb, km);
+  return h('div', {}, checks,
+    h('div', { className: 'item' }, h('strong', {}, S.paused ? 'التصويت متوقف الآن عن الجميع' : 'إيقاف طارئ'), h('p', {}, 'يوقف التصويت فورًا، والأصوات السابقة تبقى محفوظة.'), h('div', { className: 'acts' }, h('button', { type: 'button', className: 'btn dark', onclick: flip('paused') }, S.paused ? 'تشغيل التصويت' : 'إيقاف التصويت'))),
+    h('div', { className: 'item' }, h('strong', {}, S.door ? 'باب الدخول مفتوح' : 'باب الدخول مقفل'), h('p', {}, 'إذا لاحظت دخولًا وهميًا كثيرًا، اقفل الباب. اللي دخلوا من قبل يكملون تصويتهم عادي.'), h('div', { className: 'acts' }, h('button', { type: 'button', className: 'btn dark', onclick: flip('door') }, S.door ? 'قفل الباب' : 'فتح الباب')), msg));
+}
+
+function settingsForm() {
+  const d = S.endsAt ? new Date(S.endsAt - new Date(S.endsAt).getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : '';
+  const [nm, a] = field('s-name', 'اسم الموقع', S.name, { maxLength: 40 }), [ti, b] = field('s-title', 'العنوان الكبير', S.title, { maxLength: 80 }), [tx, c] = field('s-text', 'النص تحته', S.text, { maxLength: 160 }), [en, e1] = field('s-end', 'وقت إغلاق التصويت (اتركه فارغًا إذا كان مفتوحًا دائمًا)', d, { type: 'datetime-local' });
+  const L = [['url', 'رابط موقع التصويت (اتركه فارغًا إذا كانت اللوحة بجانبه)'], ['x', 'رابط X'], ['kick', 'رابط كيك'], ['discord', 'رابط الديسكورد'], ['tiktok', 'رابط تيك توك'], ['youtube', 'رابط يوتيوب'], ['instagram', 'رابط انستقرام']].map(([k, l]) => [k, ...field('s-' + k, l, S[k], { type: 'url', dir: 'ltr', placeholder: 'https://' })]);
+  const [sy, y1] = field('s-say', 'كلام المشاركة على X، واكتب {المرشح} و{الفئة} مكان الاسمين', S.say, { rows: 3, maxLength: 180 }), [sa, y2] = field('s-sayall', 'كلام مشاركة كل الاختيارات، واكتب {الموقع} مكان اسم الموقع', S.sayAll, { rows: 3, maxLength: 180 });
+  const lv = h('input', { id: 's-live', type: 'checkbox', checked: S.live }), msg = h('p', { className: 'msg', role: 'alert' }), sv = h('button', { className: 'btn dark' }, 'حفظ الإعدادات');
+  return h('form', { onsubmit: async e => {
+    e.preventDefault(); sv.disabled = true; msg.textContent = '';
+    const s = { ...S, name: nm.value.trim() || DEF.name, title: ti.value.trim() || DEF.title, text: tx.value.trim(), endsAt: en.value ? new Date(en.value).getTime() : 0, live: lv.checked, say: sy.value.trim() || DEF.say, sayAll: sa.value.trim() || DEF.sayAll };
+    for (const [k, i] of L) s[k] = i.value.trim();
+    try { await api.saveSettings(s); sv.textContent = 'تم الحفظ' } catch { msg.textContent = BAD }
+    sv.disabled = false;
+  } }, a, b, c, e1, h('label', { className: 'chk' }, lv, 'إظهار النسب للمصوّت بعد تصويته'), y1, y2, L.map(x => x[2]), sv, msg);
+}
+
+async function shrink(file) {
+  const im = await createImageBitmap(file), W = 320, H = 400, k = Math.max(W / im.width, H / im.height), cv = h('canvas', { width: W, height: H }), g = cv.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 3, im.width * k, im.height * k);
+  let q = .82, s; do { s = cv.toDataURL('image/jpeg', q); q -= .12 } while (s.length > 36000 && q > .2);
+  return s;
+}
+
+function editor(p) {
+  const [ti, a] = field('e-title', 'اسم الفئة', p.title, { required: true, maxLength: 80 }), [de, b] = field('e-desc', 'وصف قصير (اختياري)', p.desc, { maxLength: 200 }), [bulk, c] = field('e-bulk', 'إضافة عدة مرشحين: كل اسم في سطر', '', { rows: 3 });
+  const rows = h('div', { style: 'display:grid;gap:10px' }), msg = h('p', { className: 'msg', role: 'alert' }), ph = p.ph;
+  const add = o => {
+    const mk = () => { const e = pic('صورة', ph[o.id]); if (!ph[o.id]) e.textContent = 'صورة'; return e };
+    let im = mk();
+    const f = h('input', { type: 'file', accept: 'image/*', ariaLabel: 'صورة المرشح', onchange: async () => { if (!f.files[0]) return; try { ph[o.id] = await shrink(f.files[0]); const n = mk(); im.replaceWith(n); im = n } catch { msg.textContent = 'هذه الصورة لا تفتح. جرّب صورة JPG أو PNG.' } } });
+    const r = h('div', { className: 'ol' }, h('label', {}, im, f), h('input', { id: 'e-' + o.id, value: o.name, maxLength: 60, placeholder: 'اسم المرشح', ariaLabel: 'اسم المرشح' }), h('button', { type: 'button', ariaLabel: 'حذف المرشح', onclick: () => r.remove() }, '×'));
+    r.dataset.id = o.id; rows.append(r); return r;
+  };
+  const cols = h('fieldset', { className: 'sw' }, h('legend', {}, 'لون الفئة'), ['', ...TINTS].map((c, i) => h('label', { style: '--c:' + (c || 'transparent') }, h('input', { type: 'radio', name: 'col', value: c, checked: (p.color || '') === c, ariaLabel: c ? 'لون ' + i : 'تلقائي' }), c ? '' : 'تلقائي')));
+  p.options.forEach(add);
+  const flush = () => { bulk.value.split('\n').map(s => s.trim().slice(0, 60)).filter(Boolean).forEach(name => add({ id: newId(), name })); bulk.value = '' };
+  const back = () => { editing = null; draw(); scrollTo(0, 0) }, save = h('button', { className: 'btn dark' }, 'حفظ الفئة');
+  return h('div', {}, h('h1', {}, p.title || 'فئة جديدة'), h('form', { onsubmit: async e => {
+    e.preventDefault(); flush();
+    const options = [...rows.children].map(r => ({ id: r.dataset.id, name: r.children[1].value.trim() })).filter(o => o.name);
+    if (!ti.value.trim()) return msg.textContent = 'اكتب اسم الفئة.';
+    const keep = Object.fromEntries(options.filter(o => ph[o.id]).map(o => [o.id, ph[o.id]]));
+    if (JSON.stringify(keep).length > 950000) return msg.textContent = 'صور هذه الفئة كثيرة. احذف بعضها ثم احفظ.';
+    save.disabled = true;
+    const { ph: _, ...rest } = p;
+    try { await api.savePoll({ ...rest, title: ti.value.trim(), desc: de.value.trim(), color: cols.querySelector(':checked')?.value || '', options }, keep); delete cache[p.id]; back() }
+    catch { save.disabled = false; msg.textContent = BAD }
+  } }, a, b, cols, h('strong', {}, 'المرشحون'), rows, h('button', { className: 'btn line', type: 'button', onclick: () => add({ id: newId(), name: '' }).children[1].focus() }, 'إضافة مرشح'), c, msg, h('div', { className: 'acts' }, save, h('button', { className: 'btn line', type: 'button', onclick: back }, 'إلغاء'))));
+}
+
+/* ---------- التشغيل ---------- */
+const draw = () => { run++; drawAdmin() };
+$('mark').append(icon(MARK));
+$('site').hidden = parent !== self;
+// في المعاينة اللوحة داخل إطار، فنفتح الرابط من الصفحة الأم
+if (parent !== self) addEventListener('click', e => { const a = e.target.closest?.('a[target=_blank]'); try { if (a && parent.openLink) { e.preventDefault(); parent.openLink(a.href) } } catch {} });
+connect(() => {
+  const key = JSON.stringify([S, polls, winners]);
+  if (S.url) $('site').href = /^https:\/\//.test(S.url) ? S.url : './';
+  if (key !== last && !editing) draw();
+  last = key;
+}, () => { if (!polls) $('admin').replaceChildren(h('p', { className: 'empty' }, 'تعذر الاتصال. تأكد من الإنترنت ومن إعدادات config.js.')) })
+  .then(() => api?.onAdmin(() => { if (!api.isAdmin()) editing = null; if (!editing) draw() }));
+</script>
+</body>
+</html>

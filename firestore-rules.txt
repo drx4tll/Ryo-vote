@@ -1,0 +1,87 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ضع هنا User UID لحساب المسؤول بدل PUT_ADMIN_UID
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'PUT_ADMIN_UID';
+    }
+    function isDevice(id) {
+      return request.auth != null
+        && request.auth.uid == id
+        && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function site() {
+      return get(/databases/$(database)/documents/site/main).data;
+    }
+
+    // الإعدادات والفئات والفائزون وصور المرشحين: الكل يقرأ والمسؤول يعدل
+    match /site/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /media/{pollId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    function open() {
+      return site().settings.endsAt == 0 || request.time.toMillis() < site().settings.endsAt;
+    }
+
+    // ختم فاحص كيك: يثبت أن الحساب حقق الشروط ولم يُكتب باليد
+    // ضع بدل PUT_SECRET (في المكانين) جملة سرية طويلة، ونفسها في Cloudflare
+    function checked(d, id) {
+      return d.level is int && d.born is string
+        && hashing.sha256('PUT_SECRET|' + id + '|' + d.user + '|' + string(d.level) + '|' + d.born + '|PUT_SECRET').toHexString().lower() == d.sig;
+    }
+
+    // حجز اسم الحساب: لا يدخل به شخصان، والمسؤول يفك الحجز عند الحذف
+    match /names/{user} {
+      allow get: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['by'])
+        && request.resource.data.by == request.auth.uid
+        && getAfter(/databases/$(database)/documents/voters/$(request.auth.uid)).data.user == user;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // المصوّت: كل جهاز يدخل باسم واحد محجوز له، والمسؤول وحده يحذفه
+    match /voters/{deviceId} {
+      allow get: if isDevice(deviceId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isDevice(deviceId)
+        && request.resource.data.keys().hasOnly(['user', 'at', 'status', 'level', 'born', 'sig'])
+        && request.resource.data.user.matches('^[a-z0-9_-]{2,30}$')
+        && (site().settings.check == false || checked(request.resource.data, deviceId))
+        && request.resource.data.status == 'ok'
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/names/$(request.resource.data.user)).data.by == deviceId
+        && site().settings.door == true
+        && open();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if false;
+    }
+
+    // صوت واحد لكل جهاز في كل فئة: بلا تعديل، والحذف للمسؤول عند الحظر
+    match /polls/{pollId}/votes/{deviceId} {
+      function voter() {
+        return get(/databases/$(database)/documents/voters/$(deviceId)).data;
+      }
+      allow get: if isDevice(deviceId) || isAdmin();
+      allow list: if isAdmin() || (request.auth != null && site().settings.live == true);
+      allow create: if isDevice(deviceId)
+        && voter().status == 'ok'
+        && site().settings.paused == false
+        && site().polls[pollId].open == true
+        && open()
+        && request.resource.data.keys().hasOnly(['choice', 'at'])
+        && request.resource.data.choice in site().polls[pollId].ids
+        && request.resource.data.at == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+  }
+}
