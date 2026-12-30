@@ -6,5 +6,5 @@ window.VOTE_CONFIG = {
     appId: "1:300148109008:web:057d515db0442f606778d5"
   },
   appCheckKey: "",
-  kickCheck: ""
+  kickCheck: "https://kick-check.ryo-vote.workers.dev"
 };
