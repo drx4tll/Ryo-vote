@@ -1,16 +1,10 @@
-// الصق القيم بين علامات التنصيص
-// من Firebase: Project settings ثم Your apps ثم firebaseConfig
 window.VOTE_CONFIG = {
   firebase: {
-    apiKey: "",
-    authDomain: "",
-    projectId: "",
-    appId: ""
+    apiKey: "AIzaSyDl_-S3lxRhW6S2LlbtP2fw65Fb6BqmS-E",
+    authDomain: "ryo-vote.firebaseapp.com",
+    projectId: "ryo-vote",
+    appId: "1:300148109008:web:057d515db0442f606778d5"
   },
-
-  // اختياري: مفتاح reCAPTCHA Enterprise لمنع البرامج الآلية (App Check)
   appCheckKey: "",
-
-  // رابط فاحص كيك من Cloudflare، مثل https://kick-check.اسمك.workers.dev
   kickCheck: ""
 };
