@@ -1,6 +1,4 @@
-/* الشكل المشترك بين موقع التصويت ولوحة التحكم */
 :root{--tint:#a9c8ff;--night:#171e30;--text:#f1f5ff;--mist:#b9c4dc;--dark:#17203a;--well:#0f16267a}
-/* كل شيء ملوّن يُشتق من --tint، فتتلوّن الصفحة بلون الفئة */
 :root,body,.cat,.item{--edge:color-mix(in srgb,var(--tint) 24%,transparent);--glass:color-mix(in srgb,var(--tint) 9%,transparent);--blue:var(--tint);--sky:color-mix(in srgb,var(--tint) 85%,white);--panel:color-mix(in srgb,var(--tint) 7%,#1b2338e0)}
 *{box-sizing:border-box;min-width:0}
 html{height:100%}
@@ -30,3 +28,7 @@ header a{color:inherit;text-decoration:none}
 #brand{font:500 19px Alexandria,Tahoma,sans-serif;display:flex;align-items:center;gap:11px}
 #mark{display:flex}#mark svg{width:32px;flex:none}
 main{flex:1}
+dialog#share[open]{display:block}
+dialog#share>*+*{margin-top:14px}
+dialog#share>.shot{margin:14px auto 0}
+dialog#share>.btn{width:100%}
